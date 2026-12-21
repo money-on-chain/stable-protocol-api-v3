@@ -52,6 +52,10 @@ class Transactions(BaseModel):
     userAmount: Optional[str] = None
     confirmingPercent: Optional[int] = None
     otherAddress: Optional[str] = None
+    # Reverted txs (event "ERROR"): the function the user called and the
+    # revert reason, decoded by the indexer when available.
+    revertedFunction: Optional[str] = None
+    revertReason: Optional[str] = None
 
     class Config:
         json_schema_extra = {
