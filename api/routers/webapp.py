@@ -18,6 +18,18 @@ from .common import make_responses
 # to or from these contracts are protocol internals, not user activity
 VENDOR_ADDRESS = getenv("VENDOR_ADDRESS", default="0x")
 COMMISSION_SPLITTER_V2 = getenv("COMMISSION_SPLITTER_V2", default="0x")
+# Same comma-separated list the v3 operations router uses (e.g. the lending
+# manager, whose DOC movements are lending activity, not user transfers)
+OPERATIONS_BLACKLIST = [
+    addr.strip()
+    for addr in getenv("OPERATIONS_BLACKLIST", default="").split(",")
+    if addr.strip()
+]
+
+
+def excluded_other_addresses() -> list:
+    return [VENDOR_ADDRESS, COMMISSION_SPLITTER_V2, *OPERATIONS_BLACKLIST]
+
 
 router = APIRouter()
 
@@ -96,7 +108,7 @@ async def transactions_list(
         # equality match is equivalent and can use an index.
         "address": address,
         "event": {"$not": {"$in": EXCLUDED_EVENTS}},
-        "otherAddress": {"$not": {"$in": [VENDOR_ADDRESS, COMMISSION_SPLITTER_V2]}}
+        "otherAddress": {"$not": {"$in": excluded_other_addresses()}}
     }
 
     if token is not None:
