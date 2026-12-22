@@ -576,6 +576,12 @@ class LendingUserOperation(BaseModel):
     extra: Optional[Dict[str, Any]] = None
     createdAt: Optional[datetime.datetime] = None
     lastUpdatedAt: Optional[datetime.datetime] = None
+    # 1 executed, 0 waiting in the queue, -1 the queue failed to execute it
+    status: Optional[int] = None
+    # Queued operations only: queue id, and the failed execution's tx and reason
+    operId: Optional[int] = None
+    errorHash: Optional[str] = None
+    reason: Optional[str] = None
 
     class Config:
         json_schema_extra = {
@@ -594,7 +600,8 @@ class LendingUserOperation(BaseModel):
                     "creditUnits": "4900000000000000000"
                 },
                 "createdAt": None,
-                "lastUpdatedAt": EXAMPLE_UPDATED
+                "lastUpdatedAt": EXAMPLE_UPDATED,
+                "status": 1
             }
         }
 
